@@ -13,7 +13,6 @@ from langchain_classic.chains import create_retrieval_chain
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_core.prompts import ChatPromptTemplate
 
-# Define path configurations
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
 CHROMA_PATH = os.path.join(DATA_DIR, "chroma_db")
 
@@ -28,7 +27,6 @@ def query_rag_system(question: str) -> str:
             "Please run 'python src/vector_store.py' locally first."
         )
 
-    # 1. Use the matching HuggingFace embeddings
     embeddings = HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )
@@ -40,7 +38,6 @@ def query_rag_system(question: str) -> str:
 
     retriever = vector_store.as_retriever(search_kwargs={"k": 3})
 
-   # Change host.docker.internal to localhost for this local run
     llm = ChatOllama(
         model="llama3.2:1b",
         base_url="http://localhost:11434",

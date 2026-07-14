@@ -11,7 +11,6 @@ try:
 except Exception:
     from langchain_community.embeddings import HuggingFaceEmbeddings
 
-# Define path configurations
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
 CHROMA_PATH = os.path.join(DATA_DIR, "chroma_db")
 
@@ -43,7 +42,6 @@ def build_vector_database():
     chunks = text_splitter.split_documents(documents)
     print(f"[Vector Store] Split documents into {len(chunks)} text chunks.")
 
-    # 1. Use HuggingFace for Embeddings (No network ports required)
     embeddings = HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2"
     )

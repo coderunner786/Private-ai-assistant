@@ -1,25 +1,47 @@
 import os
+from typing import List
+
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-def load_and_chunk_document(file_path: str, chunk_size: int = 500, chunk_overlap: int = 50):
+try:
+    from pypdf import PdfReader
+except Exception:
+    PdfReader = None
+
+def _extract_text_from_pdf(file_path: str) -> str:
+    if PdfReader is None:
+        raise RuntimeError(
+            "PDF support requires the 'pypdf' package. Install it with 'pip install pypdf'."
+        )
+    reader = PdfReader(file_path)
+    pages = []
+    for page in reader.pages:
+        try:
+            pages.append(page.extract_text() or "")
+        except Exception:
+            pages.append("")
+    return "\n\n".join(pages)
+
+
+def load_and_chunk_document(file_path: str, chunk_size: int = 500, chunk_overlap: int = 50) -> List[str]:
     """
     Loads a local text file and splits it into smaller, overlapping chunks
     using smart structural separators like newlines and spaces.
     """
     print(f"Reading file from: {file_path}")
     
-    # 1. Direct file reading
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"Could not find the file at {file_path}")
-        
-    with open(file_path, "r", encoding="utf-8") as f:
-        text_content = f.read()
+
+    lower = file_path.lower()
+    if lower.endswith(".pdf"):
+        text_content = _extract_text_from_pdf(file_path)
+    else:
+        with open(file_path, "r", encoding="utf-8") as f:
+            text_content = f.read()
         
     print(f"Successfully loaded document. Total character count: {len(text_content)}")
 
-    # 2. Initialize the Recursive Character Text Splitter
-    # This splitter prioritizes splitting by double newlines (paragraphs), 
-    # then single newlines (sentences), and finally spaces (words).
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
@@ -27,8 +49,6 @@ def load_and_chunk_document(file_path: str, chunk_size: int = 500, chunk_overlap
         separators=["\n\n", "\n", " ", ""]
     )
 
-    # 3. Perform the chunking
-    # we wrap our text string in a list because the splitter can process multiple inputs
     chunks = text_splitter.split_text(text_content)
     
     print(f"Document split into {len(chunks)} distinct chunks.\n")
@@ -36,11 +56,8 @@ def load_and_chunk_document(file_path: str, chunk_size: int = 500, chunk_overlap
 
 
 if __name__ == "__main__":
-    # This block allows us to run and test this file directly in the terminal
-    # We will use a mock sample file inside our data folder
     sample_path = os.path.join("data", "sample_knowledge.txt")
     
-    # Create the sample file automatically if it doesn't exist yet
     if not os.path.exists(sample_path):
         os.makedirs("data", exist_ok=True)
         with open(sample_path, "w", encoding="utf-8") as f:
@@ -56,10 +73,8 @@ if __name__ == "__main__":
                 "Vega measures sensitivity to volatility, while Theta captures time decay."
             )
 
-    # Execute the function with a small chunk size to see the splitting action clearly
     document_chunks = load_and_chunk_document(sample_path, chunk_size=200, chunk_overlap=30)
     
-    # Print out the chunks to visually inspect them
     for index, chunk in enumerate(document_chunks):
         print(f"--- Chunk {index + 1} ({len(chunk)} chars) ---")
         print(chunk)
