@@ -1,0 +1,3 @@
+Convolutional Neural Networks (CNNs) are specialized deep learning architectures designed primarily for processing structured grid data like images. They rely on convolutional layers that apply filters to detect spatial hierarchies and patterns. Pooling layers are often interspersed to reduce dimensionality.
+
+Options trading involves contracts giving the buyer the right, but not the obligation, to buy or sell an asset at a predetermined price. The key metrics used to evaluate options risk are known as the Greeks. These include Delta, which measures sensitivity to the underlying asset price, and Gamma, which measures the rate of change of Delta. Vega measures sensitivity to volatility, while Theta captures time decay.
